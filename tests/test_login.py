@@ -6,7 +6,7 @@ from werkzeug.security import generate_password_hash
 
 #a fake user row as it would come back from the users table
 def fake_user():
-    return [{'user_id': 1, 'first_name': 'Aoife',
+    return [{'user_id': 1, 'first_name': 'Maeve',
              'password_hash': generate_password_hash('Password123!')}]
 
 
@@ -20,13 +20,13 @@ def test_login_page_loads(client, fake_db):
 #test a correct email and password signs the user in
 def test_login_success(client, fake_db):
     fake_db.results['FROM users'] = fake_user()
-    response = client.post('/login', data={'email': 'aoife.murphy@example.com',
+    response = client.post('/login', data={'email': 'maeve.fitzgerald@example.com',
                                            'password': 'Password123!'},
                            follow_redirects=True)
     assert response.status_code == 200
-    assert b'Welcome back, Aoife!' in response.data
+    assert b'Welcome back, Maeve!' in response.data
     #the navigation bar should now show Logout instead of Login
-    assert b'Logout (Aoife)' in response.data
+    assert b'Logout (Maeve)' in response.data
     with client.session_transaction() as sess:
         assert sess['user_id'] == 1
 
@@ -34,7 +34,7 @@ def test_login_success(client, fake_db):
 #test a wrong password is rejected
 def test_login_wrong_password(client, fake_db):
     fake_db.results['FROM users'] = fake_user()
-    response = client.post('/login', data={'email': 'aoife.murphy@example.com',
+    response = client.post('/login', data={'email': 'maeve.fitzgerald@example.com',
                                            'password': 'wrong'},
                            follow_redirects=True)
     assert b'Invalid email or password.' in response.data

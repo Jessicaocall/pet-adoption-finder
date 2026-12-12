@@ -7,7 +7,7 @@ def setup_db(fake_db, user_exists=True):
     fake_db.results['FROM animals WHERE status'] = [
         {'animal_id': 1, 'name': 'Bella', 'breed': 'Labrador cross'}]
     if user_exists:
-        fake_db.results['FROM users WHERE email'] = [{'user_id': 1, 'first_name': 'Aoife'}]
+        fake_db.results['FROM users WHERE email'] = [{'user_id': 1, 'first_name': 'Maeve'}]
 
 
 #test the enquiry page loads with the animal drop-down filled in
@@ -22,7 +22,7 @@ def test_enquiry_page_loads(client, fake_db):
 #test a valid enquiry is saved to the enquiries table
 def test_enquiry_saved(client, fake_db):
     setup_db(fake_db)
-    response = client.post('/enquiry', data={'email': 'Aoife.Murphy@example.com ',
+    response = client.post('/enquiry', data={'email': 'Maeve.Fitzgerald@example.com ',
                                              'animal': '1',
                                              'message': 'I would love to meet Bella.'},
                            follow_redirects=True)
@@ -44,7 +44,7 @@ def test_enquiry_unknown_email(client, fake_db):
 #test a missing message is rejected
 def test_enquiry_requires_message(client, fake_db):
     setup_db(fake_db)
-    response = client.post('/enquiry', data={'email': 'aoife.murphy@example.com',
+    response = client.post('/enquiry', data={'email': 'maeve.fitzgerald@example.com',
                                              'animal': '1', 'message': ''})
     assert b'This field is required.' in response.data
     assert fake_db.executed == []

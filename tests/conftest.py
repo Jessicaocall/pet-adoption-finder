@@ -61,5 +61,5 @@ def fake_db(monkeypatch):
 def logged_in_client(client):
     with client.session_transaction() as sess:
         sess['user_id'] = 1
-        sess['first_name'] = 'Aoife'
+        sess['first_name'] = 'Maeve'
     return client
