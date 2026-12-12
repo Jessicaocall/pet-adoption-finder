@@ -4,20 +4,20 @@
 from werkzeug.security import generate_password_hash
 
 
-#a fake user row as it would come back from the users table
+#fake user
 def fake_user():
     return [{'user_id': 1, 'first_name': 'Maeve',
              'password_hash': generate_password_hash('Password123!')}]
 
 
-#test the login page loads and shows the form
+#test the login page loads
 def test_login_page_loads(client, fake_db):
     response = client.get('/login')
     assert response.status_code == 200
     assert b'Sign In' in response.data
 
 
-#test a correct email and password signs the user in
+#test a correct login
 def test_login_success(client, fake_db):
     fake_db.results['FROM users'] = fake_user()
     response = client.post('/login', data={'email': 'maeve.fitzgerald@example.com',
@@ -25,7 +25,7 @@ def test_login_success(client, fake_db):
                            follow_redirects=True)
     assert response.status_code == 200
     assert b'Welcome back, Maeve!' in response.data
-    #the navigation bar should now show Logout instead of Login
+    #nav should show Logout
     assert b'Logout (Maeve)' in response.data
     with client.session_transaction() as sess:
         assert sess['user_id'] == 1
@@ -42,7 +42,7 @@ def test_login_wrong_password(client, fake_db):
         assert 'user_id' not in sess
 
 
-#test an email that is not in the database is rejected
+#test an unknown email is rejected
 def test_login_unknown_email(client, fake_db):
     response = client.post('/login', data={'email': 'nobody@example.com',
                                            'password': 'Password123!'},

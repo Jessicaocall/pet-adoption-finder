@@ -1,6 +1,6 @@
--- Pet Adoption Finder - PostgreSQL 18 schema
--- Creates the 5 tables, their fields and the relationships between them.
--- initialise_db.py runs this file automatically.
+-- Pet Adoption Finder database
+-- creates the 5 tables and relationships
+-- run by initialise_db.py
 
 CREATE TABLE shelters (
     shelter_id  SERIAL       NOT NULL,

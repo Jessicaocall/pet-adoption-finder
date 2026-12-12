@@ -1,2 +1,2 @@
-#import app variable from the app package
+#import the app
 from app import app

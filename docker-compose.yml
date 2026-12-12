@@ -1,12 +1,12 @@
-# docker-compose.yml - runs the web service and its PostgreSQL database together
-# Start:  docker compose up --build      Open: http://localhost:8000
+# runs the app and the database together
+# start with: docker compose up --build
 services:
   db:
     image: postgres:18
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    # wait until PostgreSQL is ready before the web container starts
+    # wait for the database
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -25,5 +25,5 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # create and fill the database automatically, then start the web server
+    # build the database then start the app
     command: sh -c "python initialise_db.py && python populate_db.py && gunicorn --bind 0.0.0.0:8000 --workers 2 petfinder:app"

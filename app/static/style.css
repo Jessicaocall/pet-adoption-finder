@@ -1,4 +1,4 @@
-/* Pet Adoption Finder - stylesheet */
+/* Pet Adoption Finder styles */
 
 body {
     font-family: 'Inter', Arial, sans-serif;
@@ -99,7 +99,7 @@ main {
     margin: 4px 0 12px;
 }
 
-/* Small uppercase labels */
+/* Labels */
 .label {
     font-family: 'Courier New', monospace;
     font-size: 12px;
@@ -162,7 +162,7 @@ main {
     color: #1d3557;
 }
 
-/* Red "Available" stamp */
+/* Stamp */
 .stamp {
     position: absolute;
     right: 18px;
@@ -247,7 +247,7 @@ textarea {
     color: red;
 }
 
-/* Filter bar on the Browse Pets page */
+/* Filter bar */
 .filter-bar {
     display: flex;
     gap: 15px;
@@ -268,7 +268,7 @@ textarea {
     margin-bottom: 15px;
 }
 
-/* Message shown after an enquiry is sent */
+/* Flash message */
 .message {
     background-color: #e3f1eb;
     border-left: 5px solid #1d3557;
@@ -276,7 +276,7 @@ textarea {
     padding: 10px 15px;
 }
 
-/* Enquiry page layout and table */
+/* Enquiry page */
 .enquiry-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -309,13 +309,13 @@ footer {
     padding: 15px;
 }
 
-/* Small grey hint under the login form */
+/* Login hint */
 .hint {
     font-size: 13px;
     color: #6f6a60;
 }
 
-/* Favourite buttons under each pet passport */
+/* Favourite buttons */
 .passport-actions {
     display: flex;
     justify-content: flex-end;

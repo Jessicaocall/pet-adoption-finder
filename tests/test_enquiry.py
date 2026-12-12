@@ -2,7 +2,7 @@
 #Tests for Feature 2 - Adoption Enquiry (route: enquiry)
 
 
-#set up the fake database with one available animal and one registered user
+#fake animal and user
 def setup_db(fake_db, user_exists=True):
     fake_db.results['FROM animals WHERE status'] = [
         {'animal_id': 1, 'name': 'Bella', 'breed': 'Labrador cross'}]
@@ -10,7 +10,7 @@ def setup_db(fake_db, user_exists=True):
         fake_db.results['FROM users WHERE email'] = [{'user_id': 1, 'first_name': 'Maeve'}]
 
 
-#test the enquiry page loads with the animal drop-down filled in
+#test the enquiry page loads
 def test_enquiry_page_loads(client, fake_db):
     setup_db(fake_db)
     response = client.get('/enquiry')
@@ -19,7 +19,7 @@ def test_enquiry_page_loads(client, fake_db):
     assert b'Bella (Labrador cross)' in response.data
 
 
-#test a valid enquiry is saved to the enquiries table
+#test a valid enquiry is saved
 def test_enquiry_saved(client, fake_db):
     setup_db(fake_db)
     response = client.post('/enquiry', data={'email': 'Maeve.Fitzgerald@example.com ',
@@ -32,7 +32,7 @@ def test_enquiry_saved(client, fake_db):
     assert params == (1, 1, 'I would love to meet Bella.')
 
 
-#test an email with no account is rejected and nothing is saved
+#test an unknown email is rejected
 def test_enquiry_unknown_email(client, fake_db):
     setup_db(fake_db, user_exists=False)
     response = client.post('/enquiry', data={'email': 'nobody@example.com',

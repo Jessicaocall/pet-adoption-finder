@@ -1,28 +1,28 @@
 #populate_db.py
-#Automates populating the pet_adoption_finder tables with the data in the data folder.
-#Run with: python populate_db.py  (run initialise_db.py first)
+#fills the tables with the data in the data folder
+#run: python populate_db.py (after initialise_db.py)
 
 #import csv to read the data files
 import csv
-#import psycopg2 to connect Python to PostgreSQL
+#import psycopg2 to connect to PostgreSQL
 import psycopg2
-#import generate_password_hash so passwords are never stored as plain text
+#import password hashing
 from werkzeug.security import generate_password_hash
-#import the database settings from config.py
+#import the settings
 from config import Config
 
-#function to read a csv file from the data folder into a list of dictionaries
+#read a csv file
 def read_csv(filename):
     with open('data/' + filename, 'r', encoding='utf-8') as file:
         return list(csv.DictReader(file))
 
-#function to turn an empty csv value into None (NULL in the database)
+#turn empty values into NULL
 def blank_to_none(value):
     if value == '':
         return None
     return value
 
-#connect to the pet_adoption_finder database
+#connect to the database
 conn = psycopg2.connect(
     host=Config.DB_HOST,
     port=Config.DB_PORT,
@@ -32,8 +32,7 @@ conn = psycopg2.connect(
 )
 cur = conn.cursor()
 
-#empty all tables first so the script can be run more than once
-#RESTART IDENTITY sets the ID numbers back to 1
+#empty the tables first
 cur.execute('TRUNCATE enquiries, favourites, animals, users, shelters RESTART IDENTITY CASCADE;')
 
 #insert shelters
@@ -47,7 +46,7 @@ for s in shelters:
     )
 print('Inserted ' + str(len(shelters)) + ' shelters')
 
-#insert users - each password is hashed before it is saved
+#insert users with hashed passwords
 users = read_csv('users.csv')
 for u in users:
     cur.execute(

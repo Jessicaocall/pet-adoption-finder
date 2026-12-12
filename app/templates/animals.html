@@ -6,7 +6,7 @@
         <p>Every animal below is stored in our PostgreSQL database.</p>
     </div>
 
-    <!-- filter form - sends the choices to /animals as ?species=...&size=... -->
+    <!-- filter by species and size -->
     <form class="filter-bar" action="{{ url_for('animals') }}" method="get">
         <div>
             <label class="label" for="species">Species</label>
@@ -49,7 +49,7 @@
                 </div>
                 <div class="stamp">{{ animal.status }}</div>
             </div>
-            <!-- favourite button - only shown to signed-in users -->
+            <!-- save button, only if logged in -->
             {% if session.get('user_id') %}
             <div class="passport-actions">
                 {% if animal.animal_id in saved_ids %}

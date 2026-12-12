@@ -1,7 +1,5 @@
 #test_database.py
-#Checks the automated database scripts (initialise_db.py and populate_db.py).
-#These tests need a real PostgreSQL database, so they are skipped if one is
-#not running. The GitHub Actions pipeline always runs them.
+#tests the database scripts - skipped if no database is running
 
 import pytest
 from config import Config
@@ -9,7 +7,7 @@ from config import Config
 psycopg2 = pytest.importorskip('psycopg2')
 
 
-#connect to the real database, or skip these tests if it is not available
+#connect or skip
 @pytest.fixture
 def cur():
     try:
@@ -31,21 +29,21 @@ def test_tables_exist(cur):
     assert {'shelters', 'users', 'animals', 'favourites', 'enquiries'} <= tables
 
 
-#test the foreign keys (relationships) were created
+#test the foreign keys
 def test_foreign_keys_exist(cur):
     cur.execute("SELECT COUNT(*) FROM information_schema.table_constraints "
                 "WHERE constraint_type = 'FOREIGN KEY' AND table_schema = 'public'")
     assert cur.fetchone()[0] == 6
 
 
-#test every table was populated with data
+#test every table has data
 def test_tables_populated(cur):
     for table in ['shelters', 'users', 'animals', 'favourites', 'enquiries']:
         cur.execute('SELECT COUNT(*) FROM ' + table)
         assert cur.fetchone()[0] > 0, table + ' is empty'
 
 
-#test no password is stored as plain text
+#test passwords are hashed
 def test_passwords_are_hashed(cur):
     cur.execute('SELECT password_hash FROM users')
     for (password_hash,) in cur.fetchall():

@@ -1,5 +1,5 @@
 #test_pages.py
-#Tests for the basic web service (routes: index and about)
+#Tests for the home and about pages
 
 
 #test the home page loads on both of its URLs

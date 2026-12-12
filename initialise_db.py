@@ -1,14 +1,13 @@
 #initialise_db.py
-#Automates creating the pet_adoption_finder database and its tables.
-#Run with: python initialise_db.py
+#creates the database and tables
+#run: python initialise_db.py
 
-#import psycopg2 to connect Python to PostgreSQL
+#import psycopg2 to connect to PostgreSQL
 import psycopg2
-#import the database settings from config.py
+#import the settings
 from config import Config
 
-#connect to the default 'postgres' database first, because a database
-#cannot be created while you are connected to it
+#connect to the default postgres database first
 conn = psycopg2.connect(
     host=Config.DB_HOST,
     port=Config.DB_PORT,
@@ -16,11 +15,11 @@ conn = psycopg2.connect(
     password=Config.DB_PASSWORD,
     dbname='postgres'
 )
-#CREATE DATABASE cannot run inside a transaction, so turn on autocommit
+#turn on autocommit
 conn.autocommit = True
 cur = conn.cursor()
 
-#delete the database if it already exists so we always start fresh
+#delete the old database
 print('Dropping database ' + Config.DB_NAME + ' if it exists...')
 cur.execute('DROP DATABASE IF EXISTS ' + Config.DB_NAME + ' WITH (FORCE);')
 
@@ -41,7 +40,7 @@ conn = psycopg2.connect(
 )
 cur = conn.cursor()
 
-#read the SQL from schema.sql and run it to create the tables and relationships
+#run schema.sql
 print('Creating tables from schema.sql...')
 with open('schema.sql', 'r', encoding='utf-8') as file:
     cur.execute(file.read())

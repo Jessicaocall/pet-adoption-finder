@@ -2,18 +2,17 @@
 from flask import Flask
 #import config from Config
 from config import Config
-#import CSRFProtect to protect every POST request from cross-site request forgery
+#import CSRF protection
 from flask_wtf.csrf import CSRFProtect
 
-#create an app variable to store the __name__ passed from the Flask class
+#create the Flask app
 app = Flask(__name__)
 
-#request Flask to read and apply Config class
+#load the settings from Config
 app.config.from_object(Config)
 
-#turn on CSRF protection for every form that posts data, including the
-#favourite buttons which are plain HTML forms rather than WTForms classes
+#turn on CSRF protection for all forms
 csrf = CSRFProtect(app)
 
-#import routes module from the app package
+#import the routes
 from app import routes

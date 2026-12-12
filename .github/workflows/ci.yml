@@ -1,7 +1,7 @@
-# ci.yml - GitHub Actions pipeline for Pet Adoption Finder
-# Runs on every push to main or a feature branch, and on pull requests into main.
-# 1. test:   installs the packages, builds and fills a PostgreSQL 18 database, runs pytest
-# 2. docker: if the tests pass, builds the production Docker image
+# CI pipeline for Pet Adoption Finder
+# Runs on every push and pull request
+# 1. test: build the database and run the tests
+# 2. docker: build the Docker image if the tests pass
 
 name: CI Pipeline
 
@@ -15,7 +15,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    # a PostgreSQL 18 database that runs alongside the tests
+    # test database
     services:
       postgres:
         image: postgres:18
