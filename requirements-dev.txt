@@ -1,0 +1,3 @@
+# Packages needed to develop and test the app (not needed in production)
+-r requirements.txt
+pytest==9.1.1
