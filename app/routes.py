@@ -1,11 +1,14 @@
 #import render_template, redirect, url_for, request and flash functions from flask
-from flask import render_template, redirect, url_for, request, flash
+from flask import render_template, redirect, url_for, request, flash, session
 #import app variable from app package
 from app import app
 #import LoginForm and EnquiryForm classes from our forms.py file
 from app.forms import LoginForm, EnquiryForm
 #import the query and execute functions from our db.py file
 from app.db import query, execute
+#import check_password_hash to compare a typed password with the stored hash
+from werkzeug.security import check_password_hash
+
 
 #create an association for the URL /
 @app.route('/')
@@ -63,10 +66,41 @@ def login():
     #create an instance of a loginform obj and store in a variable called form
     form = LoginForm()
 
+    #if the user is already signed in there is no need to show the form again
+    if session.get('user_id'):
+        return redirect(url_for('index'))
+
     if form.validate_on_submit():
+        #look up the user by email - emails are stored in lower case
+        users = query("SELECT user_id, first_name, password_hash FROM users WHERE email = %s",
+                      (form.email.data.strip().lower(),))
+
+        #check_password_hash compares the typed password with the stored hash,
+        #so the real password is never stored or compared as plain text
+        if not users or not check_password_hash(users[0]['password_hash'], form.password.data):
+            flash('Invalid email or password.')
+            return redirect(url_for('login'))
+
+        #save the user in the session so other pages know who is signed in
+        session.clear()
+        session['user_id'] = users[0]['user_id']
+        session['first_name'] = users[0]['first_name']
+        #remember me keeps the session after the browser is closed
+        session.permanent = form.remember_me.data
+
+        flash('Welcome back, ' + users[0]['first_name'] + '!')
         return redirect(url_for('index'))
 
     return render_template('login.html', title='Sign In', form=form)
+
+#create an association for the URL /logout
+@app.route('/logout')
+
+#sign the user out by clearing the session
+def logout():
+    session.clear()
+    flash('You have been signed out.')
+    return redirect(url_for('index'))
 
 #create an association for the URL /animals
 @app.route('/animals')
