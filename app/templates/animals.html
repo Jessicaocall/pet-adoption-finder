@@ -49,6 +49,22 @@
                 </div>
                 <div class="stamp">{{ animal.status }}</div>
             </div>
+            <!-- favourite button - only shown to signed-in users -->
+            {% if session.get('user_id') %}
+            <div class="passport-actions">
+                {% if animal.animal_id in saved_ids %}
+                <form action="{{ url_for('remove_favourite', animal_id=animal.animal_id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="fav-button saved" type="submit">♥ Saved</button>
+                </form>
+                {% else %}
+                <form action="{{ url_for('add_favourite', animal_id=animal.animal_id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="fav-button" type="submit">♡ Save to favourites</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
         </div>
         {% else %}
         <p>No animals match those filters.</p>

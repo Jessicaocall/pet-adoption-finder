@@ -314,3 +314,38 @@ footer {
     font-size: 13px;
     color: #6f6a60;
 }
+
+/* Favourite buttons under each pet passport */
+.passport-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px dashed #d9cfbd;
+    padding: 10px 18px;
+}
+
+.passport-actions form {
+    margin: 0;
+}
+
+.passport-actions .button {
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.fav-button {
+    background-color: white;
+    color: #c1121f;
+    border: 2px solid #c1121f;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.fav-button.saved,
+.fav-button:hover {
+    background-color: #c1121f;
+    color: white;
+}

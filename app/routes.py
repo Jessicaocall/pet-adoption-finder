@@ -8,6 +8,19 @@ from app.forms import LoginForm, EnquiryForm
 from app.db import query, execute
 #import check_password_hash to compare a typed password with the stored hash
 from werkzeug.security import check_password_hash
+#import wraps so the login_required decorator keeps the name of the route it wraps
+from functools import wraps
+
+
+#decorator that sends visitors to the login page if they are not signed in
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if not session.get('user_id'):
+            flash('Please sign in to use your favourites.')
+            return redirect(url_for('login'))
+        return view(*args, **kwargs)
+    return wrapped_view
 
 
 #create an association for the URL /
@@ -112,7 +125,7 @@ def animals():
     size = request.args.get('size', '')
 
     #build the SQL query - only show animals that are not adopted yet
-    sql = ("SELECT a.name, a.species, a.breed, a.age_months, a.sex, a.size, "
+    sql = ("SELECT a.animal_id, a.name, a.species, a.breed, a.age_months, a.sex, a.size, "
            "a.good_with_kids, a.image_url, a.status, s.name AS shelter, s.town "
            "FROM animals a JOIN shelters s ON a.shelter_id = s.shelter_id "
            "WHERE a.status <> 'adopted'")
@@ -133,8 +146,16 @@ def animals():
     #run the query against the PostgreSQL database
     results = query(sql, params)
 
+    #if a user is signed in, find which animals they have already saved
+    #so the page can show "Saved" instead of "Save" on those cards
+    saved_ids = []
+    if session.get('user_id'):
+        saved = query("SELECT animal_id FROM favourites WHERE user_id = %s",
+                      (session['user_id'],))
+        saved_ids = [row['animal_id'] for row in saved]
+
     return render_template('animals.html', title='Browse Pets', animals=results,
-                           species=species, size=size)
+                           species=species, size=size, saved_ids=saved_ids)
 
 #create an association for the URL /enquiry
 @app.route('/enquiry', methods=['GET', 'POST'])
@@ -172,3 +193,47 @@ def enquiry():
                    "ORDER BY e.submitted_at DESC, e.enquiry_id DESC LIMIT 10")
 
     return render_template('enquiry.html', title='Adoption Enquiry', form=form, recent=recent)
+
+#create an association for the URL /favourites
+@app.route('/favourites')
+@login_required
+
+#create the favourites page - shows the animals the signed-in user has saved
+def favourites():
+    saved = query("SELECT a.animal_id, a.name, a.breed, a.age_months, a.size, a.image_url, "
+                  "a.status, s.name AS shelter, s.town, "
+                  "TO_CHAR(f.saved_at, 'DD Mon YYYY') AS saved "
+                  "FROM favourites f "
+                  "JOIN animals a ON f.animal_id = a.animal_id "
+                  "JOIN shelters s ON a.shelter_id = s.shelter_id "
+                  "WHERE f.user_id = %s "
+                  "ORDER BY f.saved_at DESC, f.favourite_id DESC",
+                  (session['user_id'],))
+
+    return render_template('favourites.html', title='My Favourites', favourites=saved)
+
+#create an association for the URL /favourites/add/<animal_id>
+@app.route('/favourites/add/<int:animal_id>', methods=['POST'])
+@login_required
+
+#save an animal to the signed-in user's favourites
+def add_favourite(animal_id):
+    #ON CONFLICT DO NOTHING stops the same animal being saved twice
+    #(the favourites table has a UNIQUE (user_id, animal_id) constraint)
+    execute("INSERT INTO favourites (user_id, animal_id) VALUES (%s, %s) "
+            "ON CONFLICT (user_id, animal_id) DO NOTHING",
+            (session['user_id'], animal_id))
+    flash('Added to your favourites.')
+    #go back to the page the user was on, or the browse page
+    return redirect(request.referrer or url_for('animals'))
+
+#create an association for the URL /favourites/remove/<animal_id>
+@app.route('/favourites/remove/<int:animal_id>', methods=['POST'])
+@login_required
+
+#remove an animal from the signed-in user's favourites
+def remove_favourite(animal_id):
+    execute("DELETE FROM favourites WHERE user_id = %s AND animal_id = %s",
+            (session['user_id'], animal_id))
+    flash('Removed from your favourites.')
+    return redirect(request.referrer or url_for('favourites'))
