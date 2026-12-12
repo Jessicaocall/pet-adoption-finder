@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="intro">
+        <h1>My Favourites</h1>
+        <p>Your shortlist of pets, {{ session.get('first_name') }}. Ready to meet one? Send the shelter an enquiry.</p>
+    </div>
+
+    <p class="results">{{ favourites|length }} saved pet(s)</p>
+
+    <div class="passports">
+        {% for animal in favourites %}
+        <div class="passport">
+            <div class="passport-top">Saved {{ animal.saved }}</div>
+            <div class="passport-body">
+                <div class="photo">{{ animal.image_url }}</div>
+                <div>
+                    <p class="label">Name</p>
+                    <p class="name">{{ animal.name }}</p>
+                    <p class="label">Breed</p>
+                    <p>{{ animal.breed }}</p>
+                    <p class="label">Age / Size</p>
+                    <p>{{ animal.age_months }} months · {{ animal.size|capitalize }}</p>
+                    <p class="label">Shelter</p>
+                    <p>{{ animal.shelter }}, {{ animal.town }}</p>
+                </div>
+                <div class="stamp">{{ animal.status }}</div>
+            </div>
+            <div class="passport-actions">
+                <a class="button" href="{{ url_for('enquiry') }}">Enquire</a>
+                <form action="{{ url_for('remove_favourite', animal_id=animal.animal_id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="fav-button saved" type="submit">Remove</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="box">
+            <p>You haven't saved any pets yet. <a href="{{ url_for('animals') }}">Browse pets</a> and tap "Save to favourites".</p>
+        </div>
+        {% endfor %}
+    </div>
+{% endblock %}
