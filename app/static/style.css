@@ -221,6 +221,7 @@ main {
 }
 
 input[type="text"],
+input[type="email"],
 input[type="password"],
 select,
 textarea {
@@ -306,4 +307,10 @@ footer {
     color: white;
     text-align: center;
     padding: 15px;
+}
+
+/* Small grey hint under the login form */
+.hint {
+    font-size: 13px;
+    color: #6f6a60;
 }
