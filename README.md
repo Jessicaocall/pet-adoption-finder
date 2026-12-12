@@ -19,7 +19,7 @@ The data is stored in a PostgreSQL database.
 | 4 | Favourites – signed-in users save and remove pets on a shortlist | `feature/favourites` | `/favourites`, `/favourites/add/<id>`, `/favourites/remove/<id>` |
 | – | Automation – pytest suite, GitHub Actions pipeline, Dockerfile | `feature/automation` | – |
 
-Demo login: `aoife.murphy@example.com` / `Password123!`
+Demo login: `maeve.fitzgerald@example.com` / `Password123!`
 
 ## Technologies
 | Area | Technology |
