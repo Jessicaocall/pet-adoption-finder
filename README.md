@@ -79,6 +79,8 @@ The route tests replace the database with a fake one, so they run without Postgr
 `tests/test_database.py` checks the real database and is skipped if PostgreSQL is not running.
 
 ## Run with Docker (production)
+First copy `.env.example` to `.env` and put in your own username and password.
+The `.env` file is in `.gitignore`, so it is never uploaded to GitHub.
 ```
 docker compose up --build
 ```
